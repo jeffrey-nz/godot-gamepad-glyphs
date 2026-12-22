@@ -1,5 +1,7 @@
 # Gamepad Glyphs for Godot 4
 
+![Button prompts drawn by the add-on](media/preview.png)
+
 Controller button prompts drawn in code. The add-on works out which pad the player is holding
 (Xbox, PlayStation or Nintendo style) and draws the right prompt for it, with no texture files.
 
