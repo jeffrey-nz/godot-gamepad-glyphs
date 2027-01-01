@@ -20,13 +20,14 @@ Two scripts, no assets:
 - `GamepadKind` decides which family of pad is in use, tracks whether the player last touched a pad
   or the keyboard and mouse, and names each button the way that family's pad prints it.
 - `GamepadGlyph` draws each button as a small pixel grid (a round face button, a bumper, a trigger,
-  a stick, a D-pad, the menu buttons) through two callables you supply: one that fills a rectangle
-  and one that draws a centred caption. Your fonts and colours are used, so the prompts match your
+  a stick, a D-pad, the menu and guide buttons) through two callables you supply: one that fills a
+  rectangle and one that draws a centred caption. Your fonts and colours are used, so the prompts match your
   game. It also lays out hint text written with tokens, such as `"Press {A} to jump"`.
 
 The glyphs are plain shapes and letters: coloured letter buttons for the Xbox family; a cross,
 circle, square and triangle for the PlayStation family; letters in Nintendo's positions for the
-Nintendo family. No maker's logo or artwork is included.
+Nintendo family. The middle button is drawn as a plain disc, or as a house for Nintendo Home.
+No maker's logo or artwork is included.
 
 ## Install
 
@@ -81,6 +82,7 @@ reports for every pad: `JOY_BUTTON_A` is the bottom face button on all of them.
 | `DPAD` | D-pad | DPAD | DPAD | DPAD |
 | `START` | right menu button | Start | Options | + |
 | `BACK` | left menu button | View | Create | Minus |
+| `GUIDE` | middle button | Guide | PS | Home |
 
 Only the name changes between families. What a button does stays with its place, so you write your
 input map and your hints once.
@@ -101,7 +103,7 @@ Everything is static. `Family` is `{ KEYBOARD, XBOX, PLAY_STATION, NINTENDO }`.
 | `family_of_guid(guid)` | The family from an SDL GUID's vendor id. `KEYBOARD` when the vendor says nothing. |
 | `glyph_family(f = -1)` | The family to draw in: `f`, or `family_now()` when `f` is negative, with `KEYBOARD` drawn as Xbox. |
 | `label(token, f = -1)` | The button's name on that family's pad: `"A"`, `"Cross"`, `"L1"`, `"Options"`. |
-| `token_of(button)` | A `JoyButton` (or `GamepadKind.LT` / `GamepadKind.RT`) as its token; `""` for a button with no glyph, such as the guide button. |
+| `token_of(button)` | A `JoyButton` (or `GamepadKind.LT` / `GamepadKind.RT`) as its token; `""` for a button with no glyph, such as a paddle. |
 | `place(token)` | A face button's place (0 bottom, 1 right, 2 left, 3 top), `-1` for other tokens. |
 | `connected()` | The device indices of the pads plugged in. |
 | `name_of_device(device)`, `guid_of(device)` | The pad's name and SDL GUID. |
@@ -176,8 +178,8 @@ Limits worth knowing:
 - Third-party pads in a PlayStation or Nintendo layout are detected only if their name or vendor
   id says so. A licensed pad with its maker's own vendor id and a neutral name is drawn as Xbox.
 - The name lists are short and matched as substrings, so an unusual name can be misread.
-- Only three families are drawn. There are no glyphs for the guide button, paddles, a touchpad or
-  motion controls, and none for keyboard keys.
+- Only three families are drawn. There are no glyphs for paddles, a touchpad or motion controls,
+  and none for keyboard keys.
 - The Nintendo family swaps the letters, not the actions. If you want "confirm" on the right-hand
   button for Nintendo players, remap it in your input map.
 
