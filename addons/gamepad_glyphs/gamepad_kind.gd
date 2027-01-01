@@ -28,6 +28,7 @@ extends RefCounted
 ##   A B X Y     the face buttons: bottom, right, left, top    LB RB   bumpers    LT RT   triggers
 ##   LS RS       the sticks (pressed, or the stick itself)      DPAD    the D-pad
 ##   START       Start / Options / +                            BACK    View / Create / Minus
+##   GUIDE       Guide / PS / Home
 ##
 ## and each FAMILY says that place its own way (label): Xbox's letters; PlayStation's Cross,
 ## Circle, Square, Triangle, L1/L2, Options, Create; Nintendo's letters where NINTENDO prints them
@@ -63,7 +64,7 @@ extends RefCounted
 enum Family { KEYBOARD, XBOX, PLAY_STATION, NINTENDO }
 
 ## Every token, in the order a legend lists them.
-const TOKENS: Array[String] = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "LS", "RS", "DPAD", "START", "BACK"]
+const TOKENS: Array[String] = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "LS", "RS", "DPAD", "START", "BACK", "GUIDE"]
 ## The face buttons by place: 0 bottom, 1 right, 2 left, 3 top.
 const FACES: Array[String] = ["A", "B", "X", "Y"]
 ## The triggers are axes; these ids stand for them where a button id is wanted (past every JoyButton).
@@ -264,10 +265,11 @@ static func label(tok: String, f: int = -1) -> String:
 		"RT": return "R2" if f == Family.PLAY_STATION else ("ZR" if f == Family.NINTENDO else "RT")
 		"START": return "Options" if f == Family.PLAY_STATION else ("+" if f == Family.NINTENDO else "Start")
 		"BACK": return "Create" if f == Family.PLAY_STATION else ("Minus" if f == Family.NINTENDO else "View")
+		"GUIDE": return "PS" if f == Family.PLAY_STATION else ("Home" if f == Family.NINTENDO else "Guide")
 	return tok
 
 
-## A Godot JoyButton (or LT / RT) as its token; "" for one with no glyph (the guide, paddles, misc).
+## A Godot JoyButton (or LT / RT) as its token; "" for one with no glyph (paddles, misc).
 static func token_of(button: int) -> String:
 	match button:
 		JOY_BUTTON_A: return "A"
@@ -283,4 +285,5 @@ static func token_of(button: int) -> String:
 		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT: return "DPAD"
 		JOY_BUTTON_START: return "START"
 		JOY_BUTTON_BACK: return "BACK"
+		JOY_BUTTON_GUIDE: return "GUIDE"
 	return ""

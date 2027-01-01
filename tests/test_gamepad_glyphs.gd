@@ -41,15 +41,18 @@ func run() -> void:
 		for t: String in GamepadKind.TOKENS:
 			row.append(GamepadKind.label(t, f))
 		said[f] = " ".join(row)
-	eq(said[F.XBOX], "A B X Y LB RB LT RT LS RS DPAD Start View", "Xbox")
-	eq(said[F.PLAY_STATION], "Cross Circle Square Triangle L1 R1 L2 R2 LS RS DPAD Options Create", "PlayStation")
-	eq(said[F.NINTENDO], "B A Y X L R ZL ZR LS RS DPAD + Minus", "Nintendo: A and B swap places, and X and Y")
+	eq(said[F.XBOX], "A B X Y LB RB LT RT LS RS DPAD Start View Guide", "Xbox")
+	eq(said[F.PLAY_STATION], "Cross Circle Square Triangle L1 R1 L2 R2 LS RS DPAD Options Create PS", "PlayStation")
+	eq(said[F.NINTENDO], "B A Y X L R ZL ZR LS RS DPAD + Minus Home", "Nintendo: A and B swap places, and X and Y")
 	eq(GamepadKind.label("A", F.KEYBOARD), "A", "KEYBOARD labels as Xbox")
 	eq(GamepadKind.token_of(JOY_BUTTON_A), "A", "JOY_BUTTON_A is the bottom place, token A")
 	eq(GamepadKind.token_of(JOY_BUTTON_RIGHT_SHOULDER), "RB", "the right bumper")
 	eq(GamepadKind.token_of(GamepadKind.RT), "RT", "a trigger by its id")
 	eq(GamepadKind.token_of(JOY_BUTTON_DPAD_LEFT), "DPAD", "every D-pad direction is the D-pad")
-	eq(GamepadKind.token_of(JOY_BUTTON_GUIDE), "", "the guide button has no glyph")
+	eq(GamepadKind.token_of(JOY_BUTTON_GUIDE), "GUIDE", "the middle button has a token")
+	eq(GamepadKind.place("GUIDE"), -1, "the middle button is not a face button")
+	eq(GamepadKind.token_of(-1), "", "unknown buttons have no token")
+	eq(GamepadKind.label("GUIDE", F.KEYBOARD), "Guide", "KEYBOARD labels Guide as Xbox")
 
 	section("whose hands: the last device used")
 	GamepadKind.reset()
@@ -112,6 +115,12 @@ func run() -> void:
 	GamepadKind.events.disconnected.disconnect(on_out)
 
 	section("token text")
+	check(GamepadGlyph.is_token("{GUIDE}"), "Guide is a token")
+	eq(GamepadGlyph.words("Press {GUIDE}.", F.XBOX), "Press Guide.", "Guide: Xbox")
+	eq(GamepadGlyph.words("Press {GUIDE}.", F.PLAY_STATION), "Press PS.", "Guide: PlayStation")
+	eq(GamepadGlyph.words("Press {GUIDE}.", F.NINTENDO), "Press Home.", "Guide: Nintendo")
+	eq(GamepadGlyph.pieces("Hit {GUIDE}."), [{"words": "Hit"}, {"token": "GUIDE", "tail": "."}]
+			as Array[Dictionary], "Guide is laid out as a glyph with punctuation")
 	check(GamepadGlyph.is_token("{A}") and GamepadGlyph.is_token("{DPAD}"), "{A} and {DPAD} are tokens")
 	check(not GamepadGlyph.is_token("{Q}") and not GamepadGlyph.is_token("A") and not GamepadGlyph.is_token("{}"), "{Q}, A and {} are not")
 	eq(GamepadGlyph.words("Press {A}, then {LS} or {DPAD}", F.XBOX), "Press A, then the left stick or the D-pad", "words: Xbox")
@@ -159,6 +168,36 @@ func run() -> void:
 	check(fills.any(func(f: Array) -> bool: return f[1] == pal["y"].lightened(0.25)), "  its face lit")
 	eq(GamepadGlyph.shape("START", F.PLAY_STATION), GamepadGlyph.OPTIONS, "Start is Options' pill on PlayStation")
 	eq(GamepadGlyph.shape("BACK", F.NINTENDO), GamepadGlyph.MINUS, "Back is Nintendo's minus")
+	section("the guide glyph")
+	var house := [
+		"..ooooo..",
+		".oh####o.",
+		"oh##l###o",
+		"o##lll##o",
+		"o#lllll#o",
+		"o##l#l##o",
+		"o##l#l##o",
+		".ossssso.",
+		"..ooooo..",
+	]
+	for family: int in [F.XBOX, F.PLAY_STATION, F.NINTENDO]:
+		eq(GamepadGlyph.shape("GUIDE", family), house if family == F.NINTENDO else GamepadGlyph.ROUND,
+				"Guide shape: a house for Nintendo, a plain disc otherwise (%s)" % family)
+		eq(GamepadGlyph.size_of("GUIDE", family), Vector2(18, 18), "Guide fits a 9x9 grid")
+		eq(GamepadGlyph.mark("GUIDE", family), [], "no maker's mark")
+		eq(GamepadGlyph.letter("GUIDE", family)[0], "", "no lettering")
+		for held: bool in [false, true]:
+			fills.clear()
+			labels.clear()
+			var rect := GamepadGlyph.paint("GUIDE", Vector2(10, 4), painter, 2.0, held, family)
+			eq(rect, Rect2(10, 6 if held else 4, 18, 18), "Guide paint returns its snapped, held or resting rect")
+			check(not fills.is_empty() and fills.all(func(fill: Array) -> bool: return rect.encloses(fill[0])),
+					"all Guide cells stay inside the returned rect")
+			check(labels.is_empty(), "Guide draws no label")
+			eq(fills.any(func(fill: Array) -> bool: return fill[1] == pal["cap"]), family == F.NINTENDO,
+					"only Nintendo has a house drawn with the cap colour")
+			check(fills.any(func(fill: Array) -> bool: return fill[1] == (pal["body"].lightened(0.25) if held else pal["body"])),
+					"Guide uses the neutral body colour, lit while held")
 	GamepadKind.reset()
 	finished = true
 

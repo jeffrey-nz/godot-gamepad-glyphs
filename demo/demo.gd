@@ -76,7 +76,7 @@ func _draw() -> void:
 	var x := 32.0
 	for tok: String in GamepadKind.TOKENS:
 		var sz := GamepadGlyph.size_of(tok, fam, 4.0)
-		var col := maxf(sz.x, 60.0)
+		var col := maxf(sz.x, 56.0)
 		GamepadGlyph.paint(tok, Vector2(x + (col - sz.x) * 0.5, 120.0 + (36.0 - sz.y) * 0.5), _painter, 4.0,
 				_held.has(tok), fam)
 		draw_string(_font, Vector2(x, 190.0), GamepadKind.label(tok, fam), HORIZONTAL_ALIGNMENT_CENTER, col, 12, DIM)

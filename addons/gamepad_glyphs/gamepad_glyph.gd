@@ -24,7 +24,8 @@ extends RefCounted
 ## green, B red, X blue, Y yellow), LB/LT, the menu and View buttons; a PlayStation pad's cross,
 ## circle, square and triangle in their colours on dark buttons, L1/L2, Options and Create; a
 ## Nintendo pad's letters where Nintendo puts them (GamepadKind.label: the bottom button says B), L/ZL,
-## + and Minus. Every family is GamepadKind.Family; `family` < 0 means GamepadKind.glyph_family().
+## + and Minus. The middle button is a plain disc, or a house for Nintendo Home. Every family is
+## GamepadKind.Family; `family` < 0 means GamepadKind.glyph_family().
 ##
 ## ── THE PAINTER AND THE PALETTE ────────────────────────────────────────────────────────
 ##
@@ -186,6 +187,18 @@ const MINUS := [
 	".ossssso.",
 	"..ooooo..",
 ]
+## Nintendo's Home: a neutral house drawn in the cap colour, not a maker's logo.
+const HOME := [
+	"..ooooo..",
+	".oh####o.",
+	"oh##l###o",
+	"o##lll##o",
+	"o#lllll#o",
+	"o##l#l##o",
+	"o##l#l##o",
+	".ossssso.",
+	"..ooooo..",
+]
 # The PlayStation marks, five cells high, put in the middle of a ROUND button (the triangle seven wide: at five it read as a bell).
 const MARK_CROSS := ["l...l", ".l.l.", "..l..", ".l.l.", "l...l"]
 const MARK_CIRCLE := [".lll.", "l...l", "l...l", "l...l", ".lll."]
@@ -213,6 +226,7 @@ static func shape(tok: String, family: int = -1) -> Array:
 		"BACK":
 			var f := GamepadKind.glyph_family(family)
 			return CREATE if f == Family.PLAY_STATION else (MINUS if f == Family.NINTENDO else VIEW)
+		"GUIDE": return HOME if GamepadKind.glyph_family(family) == Family.NINTENDO else ROUND
 	return ROUND
 
 
@@ -234,7 +248,7 @@ static func mark(tok: String, family: int = -1, pal: Dictionary = PALETTE) -> Ar
 
 
 ## The letters on it and their ink: [text, colour]. Light on the dark faces, dark on Xbox's yellow Y and on a
-## stick's pale cap; none on a PlayStation face button (its mark is drawn), the D-pad, Start or Back.
+## stick's pale cap; none on a PlayStation face button (its mark is drawn), the D-pad, Start, Back or Guide.
 static func letter(tok: String, family: int = -1, pal: Dictionary = PALETTE) -> Array:
 	var f := GamepadKind.glyph_family(family)
 	var p := GamepadKind.place(tok)
